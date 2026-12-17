@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CONSTRUMAQ, CONTROL Y MONITOREO</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background-color: #cbd9f0;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+
+    h1 {
+      
+      margin: center;
+      padding: center;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    /* Encabezado con espacio para imagen fija */
+    .header-banner {
+      background: #ffffff;
+      padding: 20px 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .espacio-logo {
+      width: 160px;
+      height: 80px;
+      border: 2px dashed #94a3b8;
+      border-radius: 15px;
+      background-color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .espacio-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .logo-placeholder {
+      font-size: 0.75rem;
+      color: #64748b;
+      padding: 6px;
+      line-height: 1.25;
+    }
+    .header-title h1 {
+      margin: center;
+      font-size: 1.5rem;
+      color: #0f172a;
+      letter-spacing: 0.4px;
+    }
+    .header-title p {
+      margin: 4px 0 0 0;
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+
+    /* Selector de Tipo de Lubrico antes de las tarjetas */
+    .lubrico-pre-cards {
+      background: #ffffff;
+      padding: 16px 22px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .lubrico-pre-cards label {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .lubrico-pre-cards select {
+      min-width: 260px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .lubrico-pre-cards select:focus {
+      outline: none;
+      border-color: #3c2eb9;
+      background-color: #ffffff;
+    }
+
+    /* Tarjetas de estado de tanques */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .card h2 {
+      margin: 0 0 10px 0;
+      font-size: 1.2rem;
+      color: #0f172a;
+    }
+    .stock-number {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #0284c7;
+      margin-bottom: 8px;
+    }
+    .stock-max {
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 14px;
+      background-color: #e2e8f0;
+      border-radius: 7px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      background-color: #0284c7;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    /* Formulario */
+    .form-section {
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 15px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+    label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+    input, select {
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background-color: #fff;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #0284c7;
+    }
+    .btn-submit {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      background-color: #46a7d8;
+      color: white;
+      border: none;
+      border-radius: 35px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-submit:hover {
+      background-color: #035b8a;
+    }
+
+    /* Panel de edición de registro */
+    .edit-panel {
+      display: none;
+      background-color: #fffbeb;
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .edit-panel.active {
+      display: block;
+    }
+    .edit-panel h4 {
+      margin: 0 0 12px 0;
+      color: #92400e;
+      font-size: 1rem;
+    }
+    .edit-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .btn-save-edit {
+      background-color: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-save-edit:hover {
+      background-color: #15803d;
+    }
+    .btn-cancel-edit {
+      background-color: #e29b61;
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-cancel-edit:hover {
+      background-color: #475569;
+    }
+
+    /* Barra de acciones de la tabla */
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .table-header h3 {
+      margin: 0;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-excel {
+      background-color: #16a34a;
+      color: white;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .btn-excel:hover {
+      background-color: #15803d;
+    }
+    .btn-print {
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .btn-print:hover {
+      background-color: #1d4ed8;
+    }
+
+    /* Tablas */
+    .table-section {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 700px;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.92rem;
+    }
+    th {
+      background-color: #f8fafc;
+      color: #334155;
+      font-weight: 600;
+    }
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .btn-edit {
+      background-color: #f59e0b;
+      color: #fff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .btn-edit:hover {
+      background-color: #d97706;
+    }
+    .btn-delete {
+      background-color: #ef4444;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .btn-delete:hover {
+      background-color: #dc2626;
+    }
+    .btn-reset {
+      margin-top: 15px;
+      background-color: #83531d;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .btn-reset:hover {
+      background-color: #475569;
+    }
+
+    /* Pie pequeño con crédito */
+    .footer-creator {
+      margin-top: 22px;
+      text-align: right;
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+
+    /* imprimir */
+    @media print {
+      body {
+        background-color: #fff;
+        padding: 0;
+      }
+      .lubrico-pre-cards,
+      .form-section,
+      .edit-panel,
+      .action-buttons,
+      .btn-reset,
+      th:last-child,
+      td:last-child {
+        display: none !important;
+      }
+      .espacio-logo {
+        border: none;
+        background: transparent;
+      }
+      .header-banner,
+      .card,
+      .table-section {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Encabezado con imagen -->
+  <header class="header-banner">
+    <div class="espacio-logo" id="logoSlot">
+      <span class="logo-placeholder" id="logoPlaceholder">MD</span>
+      <img id="imagenEncabezado" alt="Imagen del encabezado">
+    </div>
+
+    <div class="header-title">
+      <h1>CONSTRUMAQ - CONTROL Y MONITOREO</h1>
+      <p>Registro y control de suministro de lubricos en maquinaria</p>
+    </div>
+  </header>
+
+  <!-- Tipo de Lubrico antes de las tarjetas -->
+  <div class="lubrico-pre-cards">
+    <label for="tipoLubrico">Tipo de Lubrico</label>
+    <select id="tipoLubrico" required>
+      <option value="">-- Selecciona Lubrico 1 o 2 --</option>
+      <option value="1">Lubrico 1 (Máx. 400 gal)</option>
+      <option value="2">Lubrico 2 (Máx. 600 gal)</option>
+    </select>
+  </div>
+
+  <!-- Tarjetas de inventario -->
+  <div class="cards">
+    <div class="card">
+      <h2>Lubrico 1 (Máx. 400 gal)</h2>
+      <div class="stock-number" id="stock-1">400.000 gal</div>
+      <div class="stock-max" id="usado-1">Consumido: 0.000 gal</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="bar-1" style="width: 100%;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Lubrico 2 (Máx. 600 gal)</h2>
+      <div class="stock-number" id="stock-2">600.000 gal</div>
+      <div class="stock-max" id="usado-2">Consumido: 0.000 gal</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="bar-2" style="width: 100%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulario -->
+  <div class="form-section">
+    <form id="registroForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="operador">Nombre del Operador</label>
+          <input type="text" id="operador" placeholder="Ej. Marcos Millon" required>
+        </div>
+
+        <div class="form-group">
+          <label for="maquinariaSelect">Maquinaria</label>
+          <select id="maquinariaSelect" required>
+            <option value="">-- Selecciona maquinaria --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="suministro">Suministro (Galones)</label>
+          <input type="number" id="suministro" step="0.001" min="0.001" placeholder="Ej. 20.001" required>
+        </div>
+
+        <div class="form-group">
+          <label for="ubicacion">Ubicación</label>
+          <input type="text" id="ubicacion" required>
+        </div>
+
+        <div class="form-group">
+          <label for="fecha">Fecha</label>
+          <input type="date" id="fecha" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit">Registrar Suministro y Restar del Total</button>
+    </form>
+  </div>
+
+  <!-- Tabla de registros -->
+  <div class="table-section">
+    <!-- Panel de edición -->
+    <div class="edit-panel" id="panelEdicion">
+      <h4>Modificar Registro Seleccionado</h4>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="editTipoLubrico">Tipo de Lubrico</label>
+          <select id="editTipoLubrico">
+            <option value="1">Lubrico 1 (Máx. 400 gal)</option>
+            <option value="2">Lubrico 2 (Máx. 600 gal)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="editOperador">Nombre del Operador</label>
+          <input type="text" id="editOperador">
+        </div>
+
+        <div class="form-group">
+          <label for="editMaquinaria">Maquinaria</label>
+          <select id="editMaquinaria"></select>
+        </div>
+
+        <div class="form-group">
+          <label for="editSuministro">Suministro (Galones)</label>
+          <input type="number" id="editSuministro" step="0.001" min="0.001">
+        </div>
+
+        <div class="form-group">
+          <label for="editUbicacion">Ubicación</label>
+          <input type="text" id="editUbicacion">
+        </div>
+
+        <div class="form-group">
+          <label for="editFecha">Fecha</label>
+          <input type="date" id="editFecha">
+        </div>
+      </div>
+      <div class="edit-actions">
+        <button type="button" class="btn-save-edit" onclick="guardarModificacion()">Guardar cambios</button>
+        <button type="button" class="btn-cancel-edit" onclick="cancelarModificacion()">Cancelar</button>
+      </div>
+    </div>
+
+    <div class="table-header">
+      <h3>Historial de Suministros</h3>
+      <div class="action-buttons">
+        <button type="button" class="btn-excel" onclick="exportarExcel()">Descargar en Excel</button>
+        <button type="button" class="btn-print" onclick="imprimirReporte()">Enviar a Imprimir</button>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Lubrico</th>
+          <th>Operador</th>
+          <th>Maquinaria</th>
+          <th>Ubicación</th>
+          <th>Suministro (gal)</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody id="tablaRegistros">
+        <!-- Se llena automáticamente -->
+      </tbody>
+    </table>
+
+    <button type="button" class="btn-reset" onclick="reiniciarTodo()">Reiniciar todos los registros y tanques</button>
+  </div>
+
+  <footer class="footer-creator">
+    By Millon
+  </footer>
+</div>
+
+<script>
+  // ColocaR imageN
+  const RUTA_IMAGEN_FIJA = 'https://raw.githubusercontent.com/construmaqcm/EFICIENCIA-Y-EFICACIA/refs/heads/main/html/img/logo.png';
+
+  const MAX_CAPACIDAD = {
+    '1': 400,
+    '2': 600
+  };
+
+  const LISTA_MAQUINARIA = [
+    'Excavadora',
+    'Retroexcavadora',
+    'Cargador frontal',
+    'Motoniveladora',
+    'Generador',
+    'Torre iluminacion',
+    'Telehander',
+    'Vibro Compactadora',
+    'Otro'
+  ];
+
+  let registros = JSON.parse(localStorage.getItem('registrosLubrico')) || [];
+  let indiceEditando = null;
+
+  document.getElementById('fecha').valueAsDate = new Date();
+
+  function cargarImagenFija() {
+    const img = document.getElementById('imagenEncabezado');
+    const placeholder = document.getElementById('logoPlaceholder');
+    const slot = document.getElementById('logoSlot');
+
+    if (RUTA_IMAGEN_FIJA && RUTA_IMAGEN_FIJA.trim() !== '') {
+      img.src = RUTA_IMAGEN_FIJA.trim();
+      img.style.display = 'block';
+      placeholder.style.display = 'none';
+      slot.style.border = 'none';
+      slot.style.background = 'transparent';
+    } else {
+      img.src = '';
+      img.style.display = 'none';
+      placeholder.style.display = 'block';
+    }
+  }
+
+  function renderSelectMaquinaria() {
+    const select = document.getElementById('maquinariaSelect');
+    select.innerHTML = '<option value="">-- Selecciona maquinaria --</option>';
+
+    LISTA_MAQUINARIA.forEach(maq => {
+      const opt = document.createElement('option');
+      opt.value = maq;
+      opt.textContent = maq;
+      select.appendChild(opt);
+    });
+  }
+
+  function renderEditSelectMaquinaria(valorActual = '') {
+    const select = document.getElementById('editMaquinaria');
+    select.innerHTML = '';
+
+    const lista = LISTA_MAQUINARIA.includes(valorActual) || !valorActual
+      ? LISTA_MAQUINARIA
+      : [valorActual, ...LISTA_MAQUINARIA];
+
+    lista.forEach(maq => {
+      const opt = document.createElement('option');
+      opt.value = maq;
+      opt.textContent = maq;
+      select.appendChild(opt);
+    });
+
+    if (valorActual) {
+      select.value = valorActual;
+    }
+  }
+
+  function calcularTotales(excluirIndice = null) {
+    let consumido = { '1': 0, '2': 0 };
+    registros.forEach((reg, idx) => {
+      if (idx === excluirIndice) return;
+      consumido[reg.tipo] += reg.suministro;
+    });
+    return {
+      consumido,
+      disponible: {
+        '1': MAX_CAPACIDAD['1'] - consumido['1'],
+        '2': MAX_CAPACIDAD['2'] - consumido['2']
+      }
+    };
+  }
+
+  function abrirModificacion(index) {
+    const reg = registros[index];
+    if (!reg) return;
+
+    indiceEditando = index;
+    document.getElementById('editTipoLubrico').value = reg.tipo;
+    document.getElementById('editOperador').value = reg.operador;
+    renderEditSelectMaquinaria(reg.maquinaria);
+    document.getElementById('editSuministro').value = reg.suministro;
+    document.getElementById('editUbicacion').value = reg.ubicacion;
+    document.getElementById('editFecha').value = reg.fecha;
+
+    const panel = document.getElementById('panelEdicion');
+    panel.classList.add('active');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function cancelarModificacion() {
+    indiceEditando = null;
+    document.getElementById('panelEdicion').classList.remove('active');
+  }
+
+  function guardarModificacion() {
+    if (indiceEditando === null || !registros[indiceEditando]) return;
+
+    const nuevoTipo = document.getElementById('editTipoLubrico').value;
+    const nuevoOperador = document.getElementById('editOperador').value.trim();
+    const nuevaMaquinaria = document.getElementById('editMaquinaria').value;
+    const nuevoSuministro = parseFloat(document.getElementById('editSuministro').value);
+    const nuevaUbicacion = document.getElementById('editUbicacion').value.trim();
+    const nuevaFecha = document.getElementById('editFecha').value;
+
+    if (!nuevoOperador || !nuevaMaquinaria || !nuevaUbicacion || !nuevaFecha) {
+      alert('Completa todos los campos del registro.');
+      return;
+    }
+
+    if (isNaN(nuevoSuministro) || nuevoSuministro <= 0) {
+      alert('Ingresa un suministro mayor a 0 galones.');
+      return;
+    }
+
+    const { disponible } = calcularTotales(indiceEditando);
+
+    if (nuevoSuministro > disponible[nuevoTipo]) {
+      alert(`No hay suficiente Lubrico ${nuevoTipo} para ese cambio. Solo quedan ${disponible[nuevoTipo].toFixed(3)} galones disponibles.`);
+      return;
+    }
+
+    registros[indiceEditando] = {
+      tipo: nuevoTipo,
+      operador: nuevoOperador,
+      maquinaria: nuevaMaquinaria,
+      suministro: nuevoSuministro,
+      ubicacion: nuevaUbicacion,
+      fecha: nuevaFecha
+    };
+
+    localStorage.setItem('registrosLubrico', JSON.stringify(registros));
+    cancelarModificacion();
+    actualizarInterfaz();
+  }
+
+  function actualizarInterfaz() {
+    const { consumido, disponible } = calcularTotales();
+
+    ['1', '2'].forEach(tipo => {
+      const max = MAX_CAPACIDAD[tipo];
+      const disp = disponible[tipo];
+      const cons = consumido[tipo];
+      const porcentaje = Math.max(0, (disp / max) * 100);
+
+      document.getElementById(`stock-${tipo}`).textContent = `${disp.toFixed(3)} gal`;
+      document.getElementById(`usado-${tipo}`).textContent = `Consumido: ${cons.toFixed(3)} gal`;
+
+      const bar = document.getElementById(`bar-${tipo}`);
+      bar.style.width = `${porcentaje}%`;
+      if (porcentaje < 20) {
+        bar.style.backgroundColor = '#ef4444';
+      } else if (porcentaje < 50) {
+        bar.style.backgroundColor = '#f59e0b';
+      } else {
+        bar.style.backgroundColor = '#0284c7';
+      }
+    });
+
+    const tbody = document.getElementById('tablaRegistros');
+    tbody.innerHTML = '';
+
+    if (registros.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b;">Aún no hay registros.</td></tr>';
+      return;
+    }
+
+    registros.forEach((reg, index) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${reg.fecha}</td>
+        <td><strong>Lubrico ${reg.tipo}</strong></td>
+        <td>${reg.operador}</td>
+        <td>${reg.maquinaria}</td>
+        <td>${reg.ubicacion}</td>
+        <td>${reg.suministro.toFixed(3)} gal</td>
+        <td>
+          <div class="row-actions">
+            <button type="button" class="btn-edit" onclick="abrirModificacion(${index})">Modificar</button>
+            <button type="button" class="btn-delete" onclick="eliminarRegistro(${index})">Eliminar</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('registroForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const tipo = document.getElementById('tipoLubrico').value;
+    const operador = document.getElementById('operador').value.trim();
+    const maquinaria = document.getElementById('maquinariaSelect').value;
+    const suministro = parseFloat(document.getElementById('suministro').value);
+    const ubicacion = document.getElementById('ubicacion').value.trim();
+    const fecha = document.getElementById('fecha').value;
+
+    if (!tipo) {
+      alert('Selecciona primero si es Lubrico 1 o Lubrico 2 antes de registrar.');
+      document.getElementById('tipoLubrico').focus();
+      return;
+    }
+
+    if (!maquinaria) {
+      alert('Selecciona una maquinaria de la lista desplegable.');
+      return;
+    }
+
+    const { disponible } = calcularTotales();
+
+    if (suministro > disponible[tipo]) {
+      alert(`No hay suficiente Lubrico ${tipo}. Solo quedan ${disponible[tipo].toFixed(3)} galones disponibles.`);
+      return;
+    }
+
+    registros.unshift({ tipo, operador, maquinaria, suministro, ubicacion, fecha });
+    localStorage.setItem('registrosLubrico', JSON.stringify(registros));
+
+    actualizarInterfaz();
+
+    document.getElementById('tipoLubrico').value = '';
+    document.getElementById('operador').value = '';
+    document.getElementById('maquinariaSelect').value = '';
+    document.getElementById('suministro').value = '';
+    document.getElementById('ubicacion').value = '';
+  });
+
+  function eliminarRegistro(index) {
+    if (confirm('¿Eliminar este registro? Los galones se devolverán al total disponible.')) {
+      if (indiceEditando === index) {
+        cancelarModificacion();
+      } else if (indiceEditando !== null && index < indiceEditando) {
+        indiceEditando--;
+      }
+      registros.splice(index, 1);
+      localStorage.setItem('registrosLubrico', JSON.stringify(registros));
+      actualizarInterfaz();
+    }
+  }
+
+  function reiniciarTodo() {
+    if (confirm('¿Seguro que deseas borrar TODOS los registros y volver los tanques a 400 y 600 galones?')) {
+      registros = [];
+      localStorage.removeItem('registrosLubrico');
+      cancelarModificacion();
+      actualizarInterfaz();
+    }
+  }
+
+  function imprimirReporte() {
+    window.print();
+  }
+
+  function escaparCSV(valor) {
+    const texto = String(valor ?? '');
+    return `"${texto.replace(/"/g, '""')}"`;
+  }
+
+  function exportarExcel() {
+    if (registros.length === 0) {
+      alert('No hay registros para exportar a Excel.');
+      return;
+    }
+
+    const { consumido, disponible } = calcularTotales();
+    const filas = [];
+
+    filas.push(['RESUMEN DE TANQUES'].map(escaparCSV).join(';'));
+    filas.push(['Lubrico', 'Capacidad Máxima (gal)', 'Consumido (gal)', 'Disponible (gal)'].map(escaparCSV).join(';'));
+    filas.push(['Lubrico 1', MAX_CAPACIDAD['1'].toFixed(3), consumido['1'].toFixed(3), disponible['1'].toFixed(3)].map(escaparCSV).join(';'));
+    filas.push(['Lubrico 2', MAX_CAPACIDAD['2'].toFixed(3), consumido['2'].toFixed(3), disponible['2'].toFixed(3)].map(escaparCSV).join(';'));
+    filas.push('');
+
+    filas.push(['HISTORIAL DE SUMINISTROS'].map(escaparCSV).join(';'));
+    filas.push(['Fecha', 'Lubrico', 'Operador', 'Maquinaria', 'Ubicación', 'Suministro (gal)'].map(escaparCSV).join(';'));
+
+    registros.forEach(reg => {
+      filas.push([
+        reg.fecha,
+        `Lubrico ${reg.tipo}`,
+        reg.operador,
+        reg.maquinaria,
+        reg.ubicacion,
+        reg.suministro.toFixed(3)
+      ].map(escaparCSV).join(';'));
+    });
+
+    const contenidoCSV = '\uFEFF' + filas.join('\r\n');
+    const blob = new Blob([contenidoCSV], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+
+    const hoy = new Date().toISOString().slice(0, 10);
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = `construmaq_lubrico_${hoy}.csv`;
+    document.body.appendChild(enlace);
+    enlace.click();
+    document.body.removeChild(enlace);
+    URL.revokeObjectURL(url);
+  }
+
+  cargarImagenFija();
+  renderSelectMaquinaria();
+  actualizarInterfaz();
+</script>
+
+</body>
+</html>
